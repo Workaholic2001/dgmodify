@@ -1,0 +1,19 @@
+{
+  "name": "dgmodify-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run build && node server.js",
+    "start": "node server.js",
+    "build": "tsc --noEmit && esbuild src/portfolio-sync.ts src/admin-app.ts --bundle --format=esm --outdir=public/js --minify --target=es2022",
+    "lint": "eslint firestore.rules && node --check server.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "firebase": "^13.4.0",
+    "typescript": "^7.0.2"
+  }
+}

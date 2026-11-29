@@ -1,0 +1,359 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Reusable Primitives ─────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedSignedIn() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedSignedIn() && request.auth.token.email == 'gunarathnad730@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerifiedSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOrder(val) {
+      return (val is int || val is float) && val >= 0 && val <= 9999;
+    }
+
+    // ── Validation Blueprints ───────────────────────────────────────
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'categoryLabel', 'cardText', 'description',
+        'client', 'year', 'toolsUsed', 'imageUrl', 'projectUrl',
+        'stylePreset', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'category', 'categoryLabel', 'cardText', 'description',
+        'client', 'year', 'toolsUsed', 'imageUrl', 'projectUrl',
+        'stylePreset', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.title, 1, 120) &&
+      data.category in ['photo', 'graphic', 'video', 'motion'] &&
+      isValidString(data.categoryLabel, 1, 60) &&
+      isValidString(data.cardText, 1, 60) &&
+      isValidString(data.description, 0, 1500) &&
+      isValidString(data.client, 0, 100) &&
+      isValidString(data.year, 0, 20) &&
+      isValidString(data.toolsUsed, 0, 200) &&
+      isValidString(data.imageUrl, 0, 350000) &&
+      isValidString(data.projectUrl, 0, 1000) &&
+      data.stylePreset in ['proj-1', 'proj-2', 'proj-3', 'proj-4', 'proj-5'] &&
+      isValidOrder(data.order) &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'name', 'description', 'icon', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'description', 'icon', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.name, 1, 80) &&
+      isValidString(data.description, 1, 400) &&
+      data.icon in ['photo', 'graphic', 'video', 'motion', 'logo', 'social', 'web', 'palette'] &&
+      isValidOrder(data.order) &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDesignItem(data) {
+      return data.keys().hasAll([
+        'section', 'code', 'title', 'description', 'imageUrl',
+        'stylePreset', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'section', 'code', 'title', 'description', 'imageUrl',
+        'stylePreset', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.section in ['graphic', 'photo', 'video'] &&
+      isValidString(data.code, 1, 16) &&
+      isValidString(data.title, 1, 80) &&
+      isValidString(data.description, 0, 1000) &&
+      isValidString(data.imageUrl, 0, 350000) &&
+      (
+        (data.section == 'graphic' && data.stylePreset in ['gc-1', 'gc-2', 'gc-3', 'gc-4', 'gc-5']) ||
+        (data.section == 'photo' && data.stylePreset in ['pt-1', 'pt-2', 'pt-3', 'pt-4']) ||
+        (data.section == 'video' && data.stylePreset in ['vd-1', 'vd-2', 'vd-3'])
+      ) &&
+      isValidOrder(data.order) &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDesignMedia(data) {
+      return data.keys().hasAll([
+        'designItemId', 'mediaType', 'title', 'caption',
+        'mediaUrl', 'thumbnailUrl', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'designItemId', 'mediaType', 'title', 'caption',
+        'mediaUrl', 'thumbnailUrl', 'order', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.designItemId) &&
+      data.mediaType in ['photo', 'video'] &&
+      isValidString(data.title, 1, 120) &&
+      isValidString(data.caption, 0, 500) &&
+      isValidString(data.mediaUrl, 1, 350000) &&
+      isValidString(data.thumbnailUrl, 0, 350000) &&
+      isValidOrder(data.order) &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'heroTag', 'heroRoles', 'heroDescription', 'graphicHeading', 'graphicStatement',
+        'aboutParagraph1', 'aboutParagraph2', 'aboutMotto', 'ctaHeading', 'ctaSubtext',
+        'businessEmail', 'businessPhone', 'studioLocation', 'availabilityText',
+        'cvUrl', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'tiktokUrl', 'behanceUrl',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'heroTag', 'heroRoles', 'heroDescription', 'graphicHeading', 'graphicStatement',
+        'aboutParagraph1', 'aboutParagraph2', 'aboutMotto', 'ctaHeading', 'ctaSubtext',
+        'businessEmail', 'businessPhone', 'studioLocation', 'availabilityText',
+        'cvUrl', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'tiktokUrl', 'behanceUrl',
+        'updatedAt'
+      ]) &&
+      isValidString(data.heroTag, 1, 60) &&
+      isValidString(data.heroRoles, 1, 200) &&
+      isValidString(data.heroDescription, 1, 400) &&
+      isValidString(data.graphicHeading, 1, 120) &&
+      isValidString(data.graphicStatement, 1, 600) &&
+      isValidString(data.aboutParagraph1, 1, 800) &&
+      isValidString(data.aboutParagraph2, 1, 800) &&
+      isValidString(data.aboutMotto, 1, 160) &&
+      isValidString(data.ctaHeading, 1, 120) &&
+      isValidString(data.ctaSubtext, 1, 240) &&
+      isValidString(data.businessEmail, 0, 120) &&
+      isValidString(data.businessPhone, 0, 40) &&
+      isValidString(data.studioLocation, 0, 120) &&
+      isValidString(data.availabilityText, 0, 120) &&
+      isValidString(data.cvUrl, 0, 1000) &&
+      isValidString(data.facebookUrl, 0, 300) &&
+      isValidString(data.instagramUrl, 0, 300) &&
+      isValidString(data.youtubeUrl, 0, 300) &&
+      isValidString(data.tiktokUrl, 0, 300) &&
+      isValidString(data.behanceUrl, 0, 300) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'authorName', 'authorRole', 'serviceType', 'rating',
+        'message', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'authorName', 'authorRole', 'serviceType', 'rating',
+        'message', 'published', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidString(data.authorName, 2, 80) &&
+      isValidString(data.authorRole, 0, 80) &&
+      data.serviceType in [
+        'Photo Editing',
+        'Graphic Design',
+        'Video Editing',
+        'Motion Graphics',
+        'Logo Animation',
+        'Social Media Design',
+        'Web Design'
+      ] &&
+      data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+      isValidString(data.message, 5, 600) &&
+      data.published is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // ── Collection Rules ────────────────────────────────────────────
+
+    // Connection probe document (read-only single doc)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Trusted admins registry (never client-writable)
+    match /admins/{uid} {
+      allow get: if isVerifiedSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Featured Portfolio Projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isVerifiedSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'categoryLabel', 'cardText', 'description',
+          'client', 'year', 'toolsUsed', 'imageUrl', 'projectUrl',
+          'stylePreset', 'order', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(projectId) && isAdmin();
+    }
+
+    // Creative Services ("What I Do")
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isVerifiedSignedIn()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedSignedIn()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'icon', 'order', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(serviceId) && isAdmin();
+    }
+
+    // Design Showcase Items (Graphic Design & Photo Editing)
+    match /designItems/{designId} {
+      allow get: if isValidId(designId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isVerifiedSignedIn()
+        && isValidId(designId)
+        && isValidDesignItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedSignedIn()
+        && isValidId(designId)
+        && isValidDesignItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'section', 'code', 'title', 'description', 'imageUrl',
+          'stylePreset', 'order', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(designId) && isAdmin();
+    }
+
+    // Photos & Videos Attached to Design Categories
+    match /designMedia/{mediaId} {
+      allow get: if isValidId(mediaId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isVerifiedSignedIn()
+        && isValidId(mediaId)
+        && isValidDesignMedia(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && exists(/databases/$(database)/documents/designItems/$(incoming().designItemId));
+      allow update: if isVerifiedSignedIn()
+        && isValidId(mediaId)
+        && isValidDesignMedia(incoming())
+        && incoming().designItemId == existing().designItemId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mediaType', 'title', 'caption', 'mediaUrl', 'thumbnailUrl',
+          'order', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(mediaId) && isAdmin();
+    }
+
+    // Customer Reviews (publicly submittable with strict schema; admin-moderated)
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && ((resource != null && existing().published == true) || isAdmin());
+      allow list: if resource.data.published == true || isBootstrapAdmin();
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().published == true || isAdmin());
+      allow update: if isVerifiedSignedIn()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName', 'authorRole', 'serviceType', 'rating',
+          'message', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(reviewId) && isAdmin();
+    }
+
+    // Public Portfolio Brand & Design Info (singleton: main)
+    match /siteSettings/{settingsId} {
+      allow get: if settingsId == 'main';
+      allow list: if false;
+      allow create: if isVerifiedSignedIn()
+        && settingsId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedSignedIn()
+        && settingsId == 'main'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroTag', 'heroRoles', 'heroDescription', 'graphicHeading', 'graphicStatement',
+          'aboutParagraph1', 'aboutParagraph2', 'aboutMotto', 'ctaHeading', 'ctaSubtext',
+          'businessEmail', 'businessPhone', 'studioLocation', 'availabilityText',
+          'cvUrl', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'tiktokUrl', 'behanceUrl',
+          'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+  }
+}

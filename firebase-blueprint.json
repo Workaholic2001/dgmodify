@@ -1,0 +1,546 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A featured portfolio project displayed on DGMODIFY and managed in the admin panel.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Project display title",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Portfolio filter category",
+          "enum": ["photo", "graphic", "video", "motion"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Human-readable discipline label",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "cardText": {
+          "type": "string",
+          "description": "Short stylized label shown on card when no cover image is set",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed design information and project notes",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "client": {
+          "type": "string",
+          "description": "Client or brand name",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "year": {
+          "type": "string",
+          "description": "Project year",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "toolsUsed": {
+          "type": "string",
+          "description": "Software and tools used to produce the project",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional cover image URL, local asset path, or compressed data URI",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "projectUrl": {
+          "type": "string",
+          "description": "Optional external showcase or video link",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "stylePreset": {
+          "type": "string",
+          "description": "Card visual gradient preset",
+          "enum": ["proj-1", "proj-2", "proj-3", "proj-4", "proj-5"]
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the project is visible on the public portfolio"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "categoryLabel",
+        "cardText",
+        "description",
+        "client",
+        "year",
+        "toolsUsed",
+        "imageUrl",
+        "projectUrl",
+        "stylePreset",
+        "order",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A creative service offering shown in the What I Do section.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Service title",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of the service",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "icon": {
+          "type": "string",
+          "description": "Icon identifier",
+          "enum": ["photo", "graphic", "video", "motion", "logo", "social", "web", "palette"]
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the service is visible on the public portfolio"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "icon",
+        "order",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DesignItem": {
+      "title": "DesignItem",
+      "description": "A design information category item in Graphic Design, Photo Editing, or Video & Motion sections.",
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string",
+          "description": "Target showcase section",
+          "enum": ["graphic", "photo", "video"]
+        },
+        "code": {
+          "type": "string",
+          "description": "Short monogram label shown on graphic cards",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "title": {
+          "type": "string",
+          "description": "Design item title",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Design specifications, process notes, and deliverables",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional preview image URL, local path, or compressed data URI",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "stylePreset": {
+          "type": "string",
+          "description": "Visual card preset",
+          "enum": ["gc-1", "gc-2", "gc-3", "gc-4", "gc-5", "pt-1", "pt-2", "pt-3", "pt-4", "vd-1", "vd-2", "vd-3"]
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the design item is visible on the public portfolio"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp"
+        }
+      },
+      "required": [
+        "section",
+        "code",
+        "title",
+        "description",
+        "imageUrl",
+        "stylePreset",
+        "order",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DesignMediaItem": {
+      "title": "DesignMediaItem",
+      "description": "A photo or video showcase work attached to a DesignItem category.",
+      "type": "object",
+      "properties": {
+        "designItemId": {
+          "type": "string",
+          "description": "Parent DesignItem document ID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "Whether this work is a photo or a video",
+          "enum": ["photo", "video"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Work title shown in the gallery lightbox",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional notes or context for this photo or video",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "Compressed image data URI, external image URL, or video URL (YouTube, Vimeo, Google Drive, MP4/WebM)",
+          "minLength": 1,
+          "maxLength": 350000
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Optional custom video poster thumbnail URL or compressed data URI",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order within the category gallery"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the media item is visible on the public portfolio"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp"
+        }
+      },
+      "required": [
+        "designItemId",
+        "mediaType",
+        "title",
+        "caption",
+        "mediaUrl",
+        "thumbnailUrl",
+        "order",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public studio branding, designer bio, and portfolio information displayed on the website.",
+      "type": "object",
+      "properties": {
+        "heroTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "heroRoles": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "heroDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "graphicHeading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "graphicStatement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "aboutParagraph1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "aboutParagraph2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "aboutMotto": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ctaHeading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ctaSubtext": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "businessEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "businessPhone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "studioLocation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "availabilityText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "cvUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "facebookUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "instagramUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "tiktokUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "behanceUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "heroTag",
+        "heroRoles",
+        "heroDescription",
+        "graphicHeading",
+        "graphicStatement",
+        "aboutParagraph1",
+        "aboutParagraph2",
+        "aboutMotto",
+        "ctaHeading",
+        "ctaSubtext",
+        "businessEmail",
+        "businessPhone",
+        "studioLocation",
+        "availabilityText",
+        "cvUrl",
+        "facebookUrl",
+        "instagramUrl",
+        "youtubeUrl",
+        "tiktokUrl",
+        "behanceUrl",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A customer review submitted on the portfolio and moderated in the admin panel.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "description": "Reviewer display name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "authorRole": {
+          "type": "string",
+          "description": "Reviewer role, title, or company",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "serviceType": {
+          "type": "string",
+          "description": "Service received by the reviewer",
+          "enum": [
+            "Photo Editing",
+            "Graphic Design",
+            "Video Editing",
+            "Motion Graphics",
+            "Logo Animation",
+            "Social Media Design",
+            "Web Design"
+          ]
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating from 1 to 5"
+        },
+        "message": {
+          "type": "string",
+          "description": "Customer review feedback text",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the review is displayed on the public portfolio"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp"
+        }
+      },
+      "required": [
+        "authorName",
+        "authorRole",
+        "serviceType",
+        "rating",
+        "message",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator UID allowlist record.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Featured portfolio projects displayed on the main website and managed in the admin panel."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Creative service offerings shown in the What I Do section."
+    },
+    "/designItems/{designId}": {
+      "schema": { "$ref": "#/entities/DesignItem" },
+      "description": "Graphic design, photo editing, and video/motion showcase category items with design details."
+    },
+    "/designMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/DesignMediaItem" },
+      "description": "Photos and videos attached to design showcase categories and displayed in the live portfolio gallery."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Publicly submitted customer reviews moderated by the studio administrator."
+    },
+    "/siteSettings/{settingsId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton public portfolio branding and studio information document (main)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin UID registry; read-only for the authenticated user and never writable by non-admin clients."
+    }
+  }
+}
